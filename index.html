@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FZJ100 GPS Monitor</title>
+<meta name="theme-color" content="#0b1017">
+<style>
+:root{--bg:#0b1017;--panel:#131b27;--line:#2a3a50;--ink:#e8eef6;--dim:#8fa1b8;--acc:#5aa9ff;--amber:#ffb020;--red:#f0524f;--ok:#4fc9a0;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(1000px 500px at 50% -10%,#16223a 0,#0b1017 60%) fixed,#0b1017;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.num{font-family:"Arial Narrow","Barlow Condensed",system-ui,sans-serif;margin:0;letter-spacing:.2px}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px 0}
+h1{font-size:24px}h1 small{display:block;font:400 12px system-ui;color:var(--dim)}
+h2{font-size:21px;margin-bottom:6px}h3{font-size:17px;margin:10px 0 4px}
+button,input,select,textarea{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;min-height:38px}
+button{cursor:pointer}button:active{transform:scale(.98)}button.pri{background:var(--acc);border-color:var(--acc);color:#04101f;font-weight:600}button.danger{border-color:var(--red);color:#ffb3b1}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}input[type=checkbox]{width:19px;height:19px;min-height:0;accent-color:var(--amber);vertical-align:middle}
+nav{display:flex;gap:2px;padding:10px 12px 0;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:none;color:var(--dim);font:600 15px system-ui;padding:9px 12px;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);background:rgba(90,169,255,.12)}
+main{padding:12px 14px 60px;max-width:1000px;margin:auto}section{display:none}section.on{display:block}
+.card{background:rgba(19,27,39,.92);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.dim{color:var(--dim)}.sm{font-size:13px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}.grid2>.card{margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;background:rgba(19,27,39,.85)}
+.dot{width:10px;height:10px;border-radius:50%;background:#556}.dot.g{background:var(--ok)}.dot.a{background:var(--amber)}.dot.r{background:var(--red)}
+.bn{border-radius:10px;padding:9px 13px;margin:8px 0;border:1px solid;font-size:14px}.bn.red{background:#5a1515;border-color:#b33;color:#ffd5d3;animation:pl 1s infinite}.bn.amber{background:#5f4510;border-color:#a8791c;color:#ffe9b8}.bn.blue{background:#16395e;border-color:#25598d;color:#cfe5ff}.bn.green{background:#12402f;border-color:#26745a;color:#c8f3e2}
+@keyframes pl{50%{filter:brightness(1.5)}}@media(prefers-reduced-motion:reduce){.bn.red{animation:none}}
+.hero{padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:auto}
+.spd{position:absolute;top:10px;left:14px;pointer-events:none}.spd .num{font-size:64px;line-height:.9;font-weight:700}.spd small{color:var(--dim);display:block}
+.hchips{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.t{background:rgba(19,27,39,.92);border:1px solid var(--line);border-radius:12px;padding:9px 12px}.t span{font:600 11px system-ui;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.t b{display:block;font:700 28px "Arial Narrow",system-ui;line-height:1.15}.t b small{font-size:13px;color:var(--dim);font-weight:400;margin-left:3px}.t em{display:block;font-style:normal;font-size:11px;color:var(--amber)}
+.sec{font:600 12px system-ui;letter-spacing:.12em;color:var(--dim);margin:18px 0 6px;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:999px}.chips button.on{background:var(--acc);border-color:var(--acc);color:#04101f;font-weight:600}
+label.f{display:grid;gap:3px;font-size:13px;color:var(--dim)}label.f input,label.f select{color:var(--ink)}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.stp{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.stp .n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#04101f;display:grid;place-items:center;font-weight:700;flex:none}.stp.done{opacity:.5}.stp.next .n{background:var(--amber)}.stp .x{flex:1;min-width:0}
+.stp button{min-height:34px;padding:4px 9px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--dim);font-size:12px;text-transform:uppercase}td input,td select{width:100%;min-width:90px}
+.tw{overflow-x:auto}pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin:6px 0}
+.tx{color:#ffb020}.rx{color:#4fc9a0}.er{color:#f0524f}.ds{color:#8fa1b8}
+.big{font:700 54px "Arial Narrow",system-ui;line-height:1}.tapb{width:100%;min-height:110px;font:700 30px "Arial Narrow",system-ui;background:var(--amber);color:#1a1405;border:0;border-radius:18px}
+.tag{font-size:11px;border:1px solid;border-radius:9px;padding:0 6px}.tag.F{color:var(--ok)}.tag.C{color:var(--amber)}.tag.U{color:var(--dim)}
+details summary{cursor:pointer;font-weight:600}.lock{opacity:.6}
+</style></head><body>
+<header><h1>FZJ100 GPS Monitor<small>2007 Land Cruiser GXR · 1FZ-FE · GCC · estimates are labelled</small></h1>
+<div class="row" style="margin:0"><span class="chip"><i class="dot" id="gDot"></i><span id="gTxt">GPS off</span></span><span class="chip" id="netChip">Online?</span></div></header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+<!-- GPS MONITOR -->
+<section id="s-gps" class="on">
+<div id="alerts"></div>
+<div class="card hero">
+<svg viewBox="0 0 900 400" role="img" aria-label="Flat side profile of a Toyota Land Cruiser 100 Series" id="car">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2536"/><stop offset="1" stop-color="#0c121b"/></linearGradient>
+<linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#eef0f3"/><stop offset=".75" stop-color="#d3d8de"/><stop offset="1" stop-color="#aab1bb"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16222f"/><stop offset=".5" stop-color="#32495f"/><stop offset="1" stop-color="#0d151e"/></linearGradient>
+<linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3f46"/><stop offset="1" stop-color="#15181d"/></linearGradient>
+<radialGradient id="tire"><stop offset=".8" stop-color="#1d1f23"/><stop offset="1" stop-color="#07080a"/></radialGradient>
+<radialGradient id="rim"><stop offset="0" stop-color="#f3f5f7"/><stop offset=".75" stop-color="#b6bcc5"/><stop offset="1" stop-color="#737a85"/></radialGradient>
+<clipPath id="bclip"><path id="bodyP" d="M56,297 L52,266 L50,205 L60,150 L70,44 Q72,32 84,31 L508,29 Q524,29 532,38 L640,140 Q646,147 658,148 L796,152 Q810,154 817,166 L842,212 Q850,224 852,246 L854,276 Q854,297 840,297 Z"/></clipPath>
+<filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect width="900" height="400" fill="url(#bg)"/>
+<rect y="336" width="900" height="64" fill="url(#road)"/><path id="dash" fill="#e8e2cc" opacity=".8"/>
+<ellipse cx="450" cy="338" rx="410" ry="9" fill="#000" opacity=".55" filter="url(#blur)"/>
+<!-- roof rack -->
+<g fill="#20242b"><rect x="96" y="12" width="412" height="5" rx="2"/><rect x="108" y="12" width="5" height="19"/><rect x="213" y="12" width="5" height="19"/><rect x="318" y="12" width="5" height="19"/><rect x="423" y="12" width="5" height="19"/><rect x="494" y="12" width="5" height="19"/><rect x="150" y="9" width="3" height="8"/><rect x="262" y="9" width="3" height="8"/><rect x="374" y="9" width="3" height="8"/></g>
+<!-- body -->
+<use href="#bodyP" fill="url(#paint)"/>
+<g clip-path="url(#bclip)">
+<rect x="40" y="236" width="830" height="62" fill="#3c424c"/><rect x="40" y="236" width="830" height="3" fill="#5a616d"/>
+<rect x="40" y="148" width="830" height="3" fill="#aab1bb"/>
+<path d="M60,100 L850,120" stroke="#fff" stroke-opacity=".0"/>
+<rect x="52" y="152" width="810" height="22" fill="#fff" opacity=".35"/>
+<path d="M262,150 L262,272 M416,150 L416,272 M634,150 L634,272" stroke="#000" stroke-opacity=".22" stroke-width="2" fill="none"/>
+<circle cx="234" cy="271" r="78" fill="#080a0d"/><circle cx="704" cy="271" r="78" fill="#080a0d"/>
+</g>
+<use href="#bodyP" fill="none" stroke="#7d8591" stroke-width="1.2"/>
+<path id="glowP" d="M56,297 L52,266 L50,205 L60,150 L70,44 Q72,32 84,31 L508,29 Q524,29 532,38 L640,140 Q646,147 658,148 L796,152 Q810,154 817,166 L842,212 Q850,224 852,246 L854,276 Q854,297 840,297 Z" fill="none" stroke="#f0524f" stroke-width="5" opacity="0"/>
+<!-- glass -->
+<g fill="url(#glass)"><path d="M82,56 L252,52 L252,143 L76,147 Z"/><path d="M272,50 L406,48 L406,142 L272,144 Z"/><path d="M426,47 L520,46 Q530,46 537,54 L628,138 L628,142 L426,142 Z"/></g>
+<path d="M120,60 L160,59 L110,146 L80,146 Z M300,52 L330,51 L292,143 L272,143 Z M450,48 L480,47 L440,142 L426,142 Z" fill="#fff" opacity=".1"/>
+<!-- details -->
+<rect x="372" y="164" width="36" height="7" rx="3" fill="#cfd4da"/><rect x="226" y="164" width="30" height="7" rx="3" fill="#cfd4da"/><rect x="448" y="164" width="36" height="7" rx="3" fill="#cfd4da"/>
+<rect x="150" y="160" width="28" height="34" rx="5" fill="#000" opacity=".08"/>
+<path d="M628,124 L652,120 L657,136 L634,141 Z" fill="#1b2027"/>
+<text x="285" y="223" fill="#c9a24a" font-size="13" font-weight="700" font-family="Arial Narrow,Arial,sans-serif" letter-spacing="1">4500 EFI</text>
+<rect x="290" y="276" width="360" height="10" rx="5" fill="#242932"/><rect x="290" y="276" width="360" height="2" fill="#8a919c"/>
+<!-- lights -->
+<rect id="tail" x="50" y="170" width="13" height="56" rx="3" fill="#7a1114"/><rect x="44" y="248" width="34" height="42" rx="6" fill="#2d323a"/>
+<path id="head" d="M806,160 L832,198 L812,200 L797,159 Z" fill="#ffe9b0" opacity=".55"/><path d="M826,236 L852,238 L854,288 L838,297 L828,297 Z" fill="#2d323a"/><circle cx="838" cy="266" r="7" fill="#d8dde3"/><rect x="842" y="214" width="9" height="8" rx="2" fill="#ffae2e"/>
+<!-- wheels -->
+<g class="w" transform="translate(234,271)"><circle r="64" fill="url(#tire)"/><circle r="48" fill="url(#rim)"/><circle r="40" fill="#15181c"/><g class="sp"></g><circle r="12" fill="url(#rim)"/></g>
+<g class="w" transform="translate(704,271)"><circle r="64" fill="url(#tire)"/><circle r="48" fill="url(#rim)"/><circle r="40" fill="#15181c"/><g class="sp"></g><circle r="12" fill="url(#rim)"/></g>
+</svg>
+<div class="spd"><div class="num" id="bigSpd">--</div><small>km/h · GPS</small></div>
+<div class="hchips"><span class="chip"><i class="dot" id="limDot"></i>Limit <b id="limTxt">120</b></span><span class="chip"><i class="dot" id="borDot"></i>Border <b id="borTxt">--</b></span><span class="chip"><i class="dot" id="accDot"></i><span id="accTxt">GPS --</span></span></div>
+</div>
+<div class="row"><button class="pri" id="gpsBtn">Start GPS</button><label class="chip"><input type="checkbox" data-b="snd"> Sound</label><label class="chip"><input type="checkbox" data-b="vib"> Vibrate</label><label class="chip"><input type="checkbox" id="wake"> Keep screen awake</label></div>
+<p class="dim sm">GPS needs a secure page (https or a saved file in Chrome/Safari) and your permission. Phones may pause GPS when the screen locks, so keep the screen on while driving. Your counters are saved continuously.</p>
+<div class="grid2">
+<div class="card"><h2>Speed limit alert</h2><div class="chips" id="presets"></div>
+<div class="row"><button id="lm5">−5</button><button id="lm1">−1</button><input type="number" id="limIn" min="5" max="300" style="width:90px" data-b="limit.v" aria-label="Custom limit km/h"><button id="lp1">+1</button><button id="lp5">+5</button><span class="dim">km/h custom</span></div>
+<p class="dim sm">Presets are the values you chose. Real limits change by road, vehicle and signs: always follow the signs.</p></div>
+<div class="card"><h2>5 km border warning</h2><p class="dim sm">Al Ghuwaifat / Al Batha crossing at 24.1281, 51.6180 (coordinates as you supplied; verify on a map).</p>
+<div class="big" id="borKm">--</div><div class="dim" id="borSt"></div>
+<div class="row"><label class="chip"><input type="checkbox" data-b="border.on"> Alert on</label><label class="f" style="display:flex;align-items:center;gap:6px;color:var(--ink)">Radius <input type="number" data-b="border.r" min=".5" step=".5" style="width:80px"> km</label></div>
+<div class="row"><button id="borRearm">Re-arm alert</button><button id="borTest">Test alert</button></div></div></div>
+<div class="sec">Trip (live GPS)</div><div class="tiles" id="tripT"></div>
+<div class="sec">Estimates (rough, not measured)</div><div class="tiles" id="estT"></div>
+<div class="sec">Fuel &amp; tanks (estimates)</div>
+<div class="card" style="margin-top:0"><div class="row"><b>Active tank:</b><div class="chips" id="tkSel"></div></div><div class="grid2" id="tanks"></div><div class="tiles" id="fuelT" style="margin-top:10px"></div></div>
+<details class="card"><summary>Estimate settings (edit these to match your truck)</summary>
+<p class="dim sm">Gear ratios, axle ratio and the fuel model are starting placeholders, not verified for your exact vehicle. The fuel model self-corrects when you log a full refuel.</p>
+<div class="fg"><label class="f">Tire rolling circumference (m)<input type="number" step=".01" data-b="dr.circ"></label><label class="f">Axle (final drive) ratio<input type="number" step=".001" data-b="dr.axle"></label>
+<label class="f">Gear<select data-b="dr.gear"><option value="auto">Auto (rough guess)</option><option value="0">1st</option><option value="1">2nd</option><option value="2">3rd</option><option value="3">4th</option></select></label>
+<label class="f">1st ratio<input type="number" step=".001" data-b="dr.g.0"></label><label class="f">2nd ratio<input type="number" step=".001" data-b="dr.g.1"></label><label class="f">3rd ratio<input type="number" step=".001" data-b="dr.g.2"></label><label class="f">4th ratio<input type="number" step=".001" data-b="dr.g.3"></label>
+<label class="f">Idle fuel (L/h)<input type="number" step=".1" data-b="fm.idle"></label><label class="f">Rolling term (L/h per km/h)<input type="number" step=".005" data-b="fm.roll"></label><label class="f">Aero term (× v³)<input type="number" step="1e-6" data-b="fm.aero"></label><label class="f">Accel term<input type="number" step=".001" data-b="fm.acc"></label><label class="f">Hill term<input type="number" step=".005" data-b="fm.grade"></label>
+<label class="f">Full-throttle fuel (L/h)<input type="number" data-b="fm.max"></label><label class="f">Calibration factor<input type="number" step=".01" data-b="fm.calib"></label><label class="f">Default L/100 km<input type="number" step=".1" data-b="fm.def"></label><label class="f">Engine off after stopped (s)<input type="number" data-b="fm.idleOff"></label></div></details>
+<div class="row" style="margin-top:14px"><button class="danger" id="resetTrip">Reset Trip</button><span class="dim sm">Clears trip distance, time and fuel only. Tank levels, stops and settings stay.</span></div>
+</section>
+
+<!-- TRIP & STOPS -->
+<section id="s-stops">
+<div class="card"><h2>Stops &amp; destination</h2><p class="dim sm">Saved on this device and usable offline. Distances are straight-line from your GPS position (not road distance) and need coordinates. Text-only stops still work in the Google link.</p>
+<div id="stopList"></div>
+<h3>Add a stop</h3><div class="fg"><label class="f">Name<input id="nsName" placeholder="e.g. Fuel at Ruwais"></label><label class="f">Address / search text (optional)<input id="nsQ"></label><label class="f">Coordinates (lat, lon, optional)<input id="nsC" placeholder="24.1281, 51.6180"></label></div>
+<div class="row"><button id="nsMe">Use my location</button><button class="pri" id="nsAdd">Add stop</button></div></div>
+<div class="card"><h2>Final destination</h2><div class="fg"><label class="f">Name<input data-b="dest.label"></label><label class="f">Address / search text<input data-b="dest.q"></label><label class="f">Coordinates (lat, lon)<input id="dC" placeholder="optional"></label></div>
+<div class="tiles" style="margin-top:10px" id="destT"></div></div>
+<div class="card"><h2>Directions</h2><div id="dirTxt" class="dim"></div><div class="row"><a id="dirLink" target="_blank" rel="noopener"><button class="pri">Open in Google Maps (stops + destination)</button></a><button id="dirCopy">Copy link</button></div></div>
+</section>
+
+<!-- MAPS -->
+<section id="s-maps"><div class="card"><h2>Maps</h2><div id="mapMsg" class="dim">Checking connection…</div><div id="mapBox"></div><div class="row"><a id="mapLink" target="_blank" rel="noopener"></a></div></div></section>
+
+<!-- CABLE -->
+<section id="s-cable">
+<div class="card"><h2>Cable code check</h2><p class="dim sm">Code checking only: no live data, no auto-init loops. Pick one method below.</p></div>
+<div class="grid2">
+<div class="card"><h3>A. Free flash-code method (DLC3 pin 13 → pin 4)</h3>
+<ol class="sm"><li>Ignition ON, engine off.</li><li>Bridge <b>DLC3 pin 13 (TC)</b> to <b>pin 4 (CG)</b> with a jumper wire. Your 1FZ-FE manual describes the same test with the TE1 and E1 terminals (RM321E, PDF pages 203 to 207): confirm the terminal names there first.</li><li>Watch the CHECK ENGINE light. The first digit blinks, a short pause, then the second digit. Tap the big button once per blink.</li><li>Remove the jumper afterwards.</li></ol>
+<button class="tapb" id="tap" aria-label="Count one blink">BLINK +1</button>
+<div class="row"><div class="big" id="fcCur">0 · 0</div><span class="dim sm" id="fcHint">Auto-groups digits on pauses</span></div>
+<div class="row"><button id="fcNext">Next digit</button><button id="fcSave">Save code</button><button id="fcClear">Clear</button><button id="fcNorm">Normal (rapid blinks, no codes)</button></div>
+<label class="f">Pause that starts the next digit (ms)<input type="number" data-b="fc.gap" step="100"></label>
+<div id="fcOut"></div></div>
+<div class="card"><h3>B. Web Serial (CAN-bus vehicles)</h3><p class="dim sm">For cars that speak OBD-II over CAN. A 2007 FZJ100 may not, and then you will just see NO DATA: use method A. Chrome or Edge only, and not inside a preview frame.</p>
+<div class="row"><select id="cProto"><option value="6">CAN 11-bit 500k (ATSP6)</option><option value="7">CAN 29-bit 500k (ATSP7)</option><option value="0">Auto (ATSP0, once)</option></select><button class="pri" id="cCon">Connect</button><button id="cDis">Disconnect</button></div>
+<div class="row"><button data-c="ATI">ATI</button><button data-c="ATRV">ATRV</button><button data-c="ATDPN">ATDPN</button><button id="cRd">Read stored (03)</button><button id="cPd">Pending (07)</button><button class="danger" id="cClr">Clear (04)</button></div>
+<div class="row"><input id="cIn" placeholder="AT or hex command" style="flex:1;min-width:150px"><button id="cSend">Send</button></div>
+<div id="cCodes"></div><pre id="cLog">Not connected.</pre></div></div>
+<div class="card"><h3>Toyota 2-digit code table (from your RM321E manual)</h3><div class="tw"><table><tbody id="fcTab"></tbody></table></div></div>
+</section>
+
+<!-- MAINTENANCE -->
+<section id="s-maint"><div class="card"><h2>Maintenance</h2><div class="fg"><label class="f">Odometer (km)<input type="number" data-b="odo"></label></div><p class="dim sm">Pre-filled with your 2007 GCC 1FZ-FE job list. Set the status, date and notes. Everything is editable and saved.</p><div class="tw"><table><thead><tr><th>Job</th><th>Status</th><th>Date</th><th>Notes</th><th></th></tr></thead><tbody id="mTab"></tbody></table></div>
+<div class="row"><input id="mNew" placeholder="Add a job…" style="flex:1;min-width:160px"><button id="mAdd">Add</button></div></div></section>
+
+<!-- HEALTH -->
+<section id="s-health"><div class="card"><h2>Health</h2><div class="row"><div class="big" id="hScore">--</div><span class="dim" id="hSum"></span></div><div class="tw"><table><thead><tr><th>Check</th><th>State</th><th>Notes</th></tr></thead><tbody id="hTab"></tbody></table></div></div></section>
+
+<!-- SPECS -->
+<section id="s-specs"><div class="card"><h2>Specs</h2><div class="row"><input id="spQ" type="search" placeholder="Search specs…" style="flex:1;min-width:160px"></div><p class="dim sm"><span class="tag F">F</span> verified on your 1FZ-FE manual (RM321E) · <span class="tag C">C</span> from the 2004 Land Cruiser chassis manual, verify · <span class="tag U">U</span> yours to fill in. Values are editable.</p><div class="tw"><table><thead><tr><th>Item</th><th>Value</th><th>Note</th><th></th></tr></thead><tbody id="spTab"></tbody></table></div></div></section>
+</main>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="fzj100.gpsapp.v1";
+const MAINT0=[["Spark plugs","Engine"],["Front differential oil","Drivetrain"],["Rear differential oil","Drivetrain"],["Gearbox (A/T) oil service","Drivetrain","2026-07"],["Grille bracket","Body"],["Wiper / washer leak fix","Body"],["Fluids (coolant, brake, power steering, washer)","Fluids"],["Brakes (pads, discs, fluid)","Brakes"],["Suspension (shocks, bushes, links)","Suspension"],["Hoses and V-belt","Engine"],["Engine oil top-up","Fluids"],["RTA emissions and brakes inspection","Inspection","2026-11"]];
+const HEALTH0=[["oil","Engine oil level"],["cool","Coolant level and hoses"],["belt","V-belt condition"],["brk","Brake fluid and pads"],["diff","Differentials: leaks and oil"],["gbx","Gearbox oil and leaks"],["sus","Suspension and bushes"],["tyr","Tires and spare pressure"],["bat","Battery and terminals"],["lig","Lights"],["wip","Wipers and washer"],["ac","A/C cooling"],["plg","Spark plugs"],["exh","Exhaust and emissions"]];
+const SPECS0=[
+["gap","Spark plug gap (new)","0.8 mm (0.031 in.)","Types: ND K16R-U or NGK BKR5EYA","F"],["plug","Spark plug torque","20 N·m (14 ft·lbf)","16 mm plug wrench per manual","F"],
+["thermo","Thermostat opens","80–84°C (176–183°F)","Lift 10 mm or more at 95°C","F"],["cap","Radiator cap opening pressure","74–103 kPa (10.7–14.9 psi)","Replace below 59 kPa (8.5 psi)","F"],["ptest","Cooling system pressure test","118 kPa (17.1 psi) must hold","","F"],
+["oilp","Oil pressure","Idle: 29 kPa or more; 3,000 rpm: 245–490 kPa","Warm engine","F"],["drain","Oil pan drain plug torque","25 N·m (18 ft·lbf)","","F"],["filt","Oil filter union torque","44 N·m (33 ft·lbf)","","F"],["cdrain","Coolant drain plug (block) torque","29 N·m (22 ft·lbf)","","F"],
+["head","Cylinder head bolts","39 N·m (29 ft·lbf), then +90°, then +90°","","F"],["pulley","Crankshaft pulley bolt","412 N·m (304 ft·lbf)","","F"],["dist","Distributor to cylinder head","21 N·m (15 ft·lbf)","Air gap 0.2–0.4 mm","F"],["exh","Exhaust manifold to head","39 N·m (29 ft·lbf)","","F"],["knock","Knock sensor","44 N·m (33 ft·lbf)","","F"],["o2","Oxygen sensor heater resistance","5.0–6.5 Ω at 20°C","","F"],["inlet","Water inlet / water pump bolts","21 N·m (15 ft·lbf)","","F"],
+["shaftF","Front propeller shaft flange","74 N·m (54 ft·lbf)","","F"],["shaftR","Rear propeller shaft flange","88 N·m (65 ft·lbf)","","F"],
+["lug","Wheel nuts","131 N·m (97 ft·lbf)","Chassis manual prints 103 N·m in one chapter: check owner’s manual","C"],["cal","Front caliper mounting bolts","123 N·m (91 ft·lbf)","","C"],["pad","Front brake pad minimum lining","1.0 mm (0.039 in.)","Replace well before","C"],
+["tire","Tire size and cold pressure","","Read the driver door-pillar placard","U"],["engoil","Engine oil grade and capacity","","","U"],["diffoil","Differential oil grade (front / rear)","","","U"],["atf","Gearbox (ATF) type","","","U"],["coolant","Coolant type","","","U"]];
+const DEF={odo:0,snd:true,vib:true,limit:{v:120,name:"Dubai"},
+ border:{on:true,r:5,alerted:false},
+ trip:{dist:0,secs:0,fuel:0,max:0},
+ tanks:{active:"main",main:{cap:96,level:null,km:0,L:0},sub:{cap:25,level:null,km:0,L:0}},
+ fm:{idle:2,roll:.05,aero:9e-6,acc:.01,grade:.02,max:65,calib:1,def:17,idleOff:600},
+ dr:{gear:"auto",circ:2.44,axle:4.1,g:[2.804,1.531,1,.705]},
+ fc:{gap:1400,hist:[]},
+ stops:[{id:1,label:"Al Ghuwaifat / Al Batha border",q:"Al Ghuwaifat border crossing",lat:24.1281,lon:51.618,done:false}],
+ dest:{label:"Dammam, Saudi Arabia",q:"Dammam, Saudi Arabia",lat:null,lon:null},
+ maint:MAINT0.map(m=>({t:m[0],c:m[1],s:"check",d:m[2]||"",n:""})),health:{},hnote:{},specs:{},ui:{tab:"gps"},pos:null};
+function merge(d,s){if(Array.isArray(d))return Array.isArray(s)?s:d;if(d&&typeof d=="object"){const o={};for(const k in d)o[k]=s&&k in s?merge(d[k],s[k]):d[k];if(s)for(const k in s)if(!(k in o))o[k]=s[k];return o}return s===undefined?d:s}
+let S;try{S=merge(DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=merge(DEF,{})}
+let dirty=false,tmr=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));dirty=false}catch(e){}}
+function saveSoon(){dirty=true;clearTimeout(tmr);tmr=setTimeout(save,400)}
+setInterval(()=>{if(dirty||G.on)save()},5000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else{if(G.on&&!G.watch)startGps();wakeReq()}});
+addEventListener("pagehide",save);addEventListener("beforeunload",save);
+const gp=(p)=>p.split(".").reduce((o,k)=>o?.[k],S);
+function sp(p,v){const k=p.split(".");let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
+function bind(root=document){$$("[data-b]",root).forEach(e=>{const p=e.dataset.b,v=gp(p);if(e.type=="checkbox")e.checked=!!v;else if(document.activeElement!==e)e.value=v??"";e.oninput=e.onchange=()=>{let x=e.type=="checkbox"?e.checked:e.type=="number"?(e.value===""?null:+e.value):e.value;if(p=="dr.gear"&&x!=="auto")x=String(x);sp(p,x);saveSoon();if(p=="limit.v")S.limit.name="Custom",presets();tick()}})}
+/* ---------- helpers ---------- */
+function hav(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const km=m=>m==null?"--":(m/1000).toFixed(m<10000?2:1);
+const tile=(l,v,u,n)=>`<div class="t"><span>${l}</span><b>${v}${u&&v!="--"?`<small>${u}</small>`:""}</b>${n?`<em>${n}</em>`:""}</div>`;
+const fmtT=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m ${s%60}s`};
+/* ---------- tabs and online lock ---------- */
+const TABS=[["gps","GPS Monitor"],["stops","Trip & Stops"],["maps","Maps"],["cable","Cable Code Check"],["maint","Maintenance"],["health","Health"],["specs","Specs"]];
+let online=navigator.onLine;
+TABS.forEach(([k,t])=>{const b=document.createElement("button");b.dataset.k=k;b.role="tab";b.onclick=()=>openTab(k);$("#tabs").append(b)});
+function tabLabels(){$$("#tabs button").forEach(b=>{const k=b.dataset.k,t=TABS.find(x=>x[0]==k)[1];b.textContent=k=="maps"&&!online?"🔒 Maps":t;b.classList.toggle("lock",k=="maps"&&!online)})}
+function show(k){$$("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k==k));$$("section").forEach(s=>s.classList.toggle("on",s.id=="s-"+k));S.ui.tab=k;saveSoon();if(k=="health")healthR();if(k=="stops")stopsR()}
+async function isOnline(){if(!navigator.onLine)return false;const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);try{await fetch("https://www.gstatic.com/generate_204",{mode:"no-cors",cache:"no-store",signal:c.signal});return true}catch(e){return false}finally{clearTimeout(t)}}
+async function checkNet(){online=await isOnline();$("#netChip").textContent=online?"Online":"Offline";tabLabels();if(!online&&$("#s-maps").classList.contains("on")){show("gps");banner("Maps need internet. You are offline, so Maps is locked. GPS, stops, cable check and the other tabs still work.","amber")}return online}
+async function openTab(k){if(k!="maps"){show(k);return}
+ banner("Checking internet connection…","blue",2500);const ok=await checkNet();
+ if(!ok){banner("Maps are locked: they need an internet connection. Everything else works offline.","amber");return}
+ show("maps");mapsR()}
+addEventListener("online",checkNet);addEventListener("offline",checkNet);setInterval(checkNet,20000);
+let toast=null;function banner(t,c="blue",ms=6000){toast={t,c,until:Date.now()+ms};tick()}
+/* ---------- GPS ---------- */
+const G={on:false,watch:null,last:null,cur:null,v:0,a:0,acc:null,still:0,thr:0,brk:0,lph:0,grade:null,alt:[],gear:0,rpm:null,fixes:0,lastBeep:0,audio:null,wake:null,vTrip:0};
+function aud(){try{G.audio=G.audio||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function beep(f=880,ms=250){if(!S.snd||!G.audio)return;try{const o=G.audio.createOscillator(),g=G.audio.createGain();o.frequency.value=f;o.connect(g);g.connect(G.audio.destination);g.gain.value=.15;o.start();o.stop(G.audio.currentTime+ms/1e3)}catch(e){}}
+function buzz(p){if(S.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+function startGps(){if(!navigator.geolocation){banner("This browser has no GPS support.","amber");return}aud();
+ if(G.watch!=null)navigator.geolocation.clearWatch(G.watch);
+ G.watch=navigator.geolocation.watchPosition(onFix,e=>{banner("GPS error: "+e.message+(e.code==1?" (allow location access for this page)":""),"amber")},{enableHighAccuracy:true,maximumAge:0,timeout:15000});G.on=true;$("#gpsBtn").textContent="Stop GPS";wakeReq()}
+function stopGps(){if(G.watch!=null)navigator.geolocation.clearWatch(G.watch);G.watch=null;G.on=false;G.last=null;G.v=0;G.a=0;$("#gpsBtn").textContent="Start GPS";tick()}
+async function wakeReq(){try{if($("#wake").checked&&"wakeLock"in navigator&&!document.hidden)G.wake=await navigator.wakeLock.request("screen")}catch(e){}}
+$("#wake").onchange=()=>{if($("#wake").checked)wakeReq();else{try{G.wake&&G.wake.release()}catch(e){}}};
+$("#gpsBtn").onclick=()=>G.on?stopGps():startGps();
+const coast=v=>{const ms=v/3.6;return(294+.6*ms*ms)/2500*3.6}; // km/h per s, rough 2.5 t, CdA 1.0
+function lphModel(v,a,gr){const f=S.fm;let L=f.idle;if(v>=1){L+=f.roll*v+f.aero*v*v*v+f.acc*Math.max(0,a)*v+f.grade*Math.max(0,gr||0)*v;if(a<-1.2&&v>25)L=f.idle*.3}return L}
+function onFix(p){const c=p.coords,ts=p.timestamp/1e3;G.acc=c.accuracy;G.fixes++;G.cur={lat:c.latitude,lon:c.longitude};S.pos={lat:c.latitude,lon:c.longitude,t:Date.now()};
+ if(!G.last){G.last={lat:c.latitude,lon:c.longitude,ts};tick();return}
+ let dt=ts-G.last.ts;if(dt<.3)return;dt=Math.min(dt,10);
+ const d=hav(G.last.lat,G.last.lon,c.latitude,c.longitude);
+ let vr=c.speed!=null&&!isNaN(c.speed)?c.speed*3.6:(c.accuracy<=40?d/dt*3.6:0);if(vr<1.5)vr=0;
+ const vp=G.v;G.v+=(vr-G.v)*.45;if(vr==0&&G.v<1)G.v=0;
+ G.a+=(((G.v-vp)/dt)-G.a)*.35;
+ let dm=0;if(c.accuracy<=50&&G.v>=3&&d<=(G.v+30)/3.6*dt+c.accuracy*.3){dm=d;S.trip.dist+=d}
+ if(G.v>=3)S.trip.secs+=dt;S.trip.max=Math.max(S.trip.max,G.v);
+ G.still=G.v<1?G.still+dt:0;
+ if(c.altitude!=null&&(c.altitudeAccuracy==null||c.altitudeAccuracy<25)){G.alt.push({d:S.trip.dist,h:c.altitude});while(G.alt.length>2&&S.trip.dist-G.alt[1].d>120)G.alt.shift();const o=G.alt[0];G.grade=S.trip.dist-o.d>60?clamp((c.altitude-o.h)/(S.trip.dist-o.d)*100,-12,12):G.grade}
+ const run=G.v>=1||G.still<S.fm.idleOff;let L=run?lphModel(G.v,G.a,G.grade):0;G.lph=L;
+ const used=L*dt/3600*S.fm.calib,tk=S.tanks[S.tanks.active];S.trip.fuel+=used;tk.L+=used;tk.km+=dm/1000;if(tk.level!=null)tk.level=Math.max(0,tk.level-used);
+ G.thr+=((run?clamp((L-S.fm.idle)/(S.fm.max-S.fm.idle)*100,0,100):0)-G.thr)*.4;
+ G.brk+=((G.v>3?clamp((-G.a-coast(G.v))/17.7*100,0,100):0)-G.brk)*.4;
+ G.last={lat:c.latitude,lon:c.longitude,ts};saveSoon();tick()}
+function rpmEst(){const v=G.v;if(!G.on)return null;if(v<1)return G.still<S.fm.idleOff?750:null;const g=S.dr.g,mk=i=>v/3.6/S.dr.circ*60*g[i]*S.dr.axle;
+ if(S.dr.gear!=="auto"){G.gear=+S.dr.gear;return mk(G.gear)}
+ let i=0;for(let k=g.length-1;k>=0;k--){const r=mk(k);if(r>=1400||k==0){i=k;break}}G.gear=i;return Math.max(mk(i),750)}
+/* ---------- alerts + border ---------- */
+function borderDist(){return G.cur?hav(G.cur.lat,G.cur.lon,24.1281,51.618)/1000:null}
+function checkBorder(){const d=borderDist(),b=S.border;if(d==null||!b.on)return;if(d<=b.r&&!b.alerted){b.alerted=true;save();banner(`Border ahead: Al Ghuwaifat / Al Batha is within ${b.r} km. Have your documents ready.`,"amber",15000);beep(660,300);setTimeout(()=>beep(880,300),380);buzz([300,150,300])}else if(d>b.r*1.5&&b.alerted){b.alerted=false;save()}}
+function checkSpeed(){if(G.v>S.limit.v){if(Date.now()-G.lastBeep>4000){G.lastBeep=Date.now();beep(1000,350);buzz([200,100,200])}return true}return false}
+/* ---------- render ---------- */
+function presets(){const P=[["Dubai",120],["Abu Dhabi",160],["Saudi Arabia",120]];$("#presets").innerHTML=P.map(([n,v])=>`<button data-v="${v}" data-n="${n}" class="${S.limit.name==n&&S.limit.v==v?"on":""}">${n} ${v}</button>`).join("");$$("#presets button").forEach(b=>b.onclick=()=>{S.limit={v:+b.dataset.v,name:b.dataset.n};saveSoon();presets();bind();tick()})}
+[["lm5",-5],["lm1",-1],["lp1",1],["lp5",5]].forEach(([i,d])=>$("#"+i).onclick=()=>{S.limit.v=clamp(S.limit.v+d,5,300);S.limit.name="Custom";saveSoon();presets();bind();tick()});
+$("#borRearm").onclick=()=>{S.border.alerted=false;save();tick()};$("#borTest").onclick=()=>{aud();banner("Test: border alert would look like this.","amber",5000);beep(660,300);buzz(200)};
+$("#resetTrip").onclick=()=>{if(confirm("Reset trip distance, time and fuel to zero?")){S.trip={dist:0,secs:0,fuel:0,max:0};G.alt=[];save();tick()}};
+function tanks(){const T=S.tanks;$("#tkSel").innerHTML=["main","sub"].map(k=>`<button data-k="${k}" class="${T.active==k?"on":""}">${k=="main"?"Main tank":"Sub tank"}</button>`).join("");$$("#tkSel button").forEach(b=>b.onclick=()=>{T.active=b.dataset.k;saveSoon();tanks();tick()});
+ $("#tanks").innerHTML=["main","sub"].map(k=>{const t=T[k],avg=t.km>=5?t.L/t.km*100:null;return`<div class="card" style="margin:0"><h3>${k=="main"?"Main":"Sub"} tank ${T.active==k?"(active)":""}</h3><div class="fg"><label class="f">Capacity (L)<input type="number" data-b="tanks.${k}.cap"></label><label class="f">Level now (L)<input type="number" step=".5" data-b="tanks.${k}.level"></label></div><div class="dim sm">Avg since refuel: ${avg?avg.toFixed(1)+" L/100 km ("+(100/avg).toFixed(1)+" km/L)":"-- (needs 5 km)"} · ${t.km.toFixed(0)} km, ${t.L.toFixed(1)} L est.</div><div class="row"><input type="number" step=".1" placeholder="Litres added" id="rf-${k}" style="width:130px"><button data-rf="${k}">Refuel</button><button data-full="${k}">Filled to full</button></div></div>`}).join("");
+ bind($("#tanks"));$$("[data-rf]").forEach(b=>b.onclick=()=>refuel(b.dataset.rf,false));$$("[data-full]").forEach(b=>b.onclick=()=>refuel(b.dataset.full,true))}
+function refuel(k,full){const t=S.tanks[k],L=+$("#rf-"+k).value;if(!(L>0)){banner("Enter the litres added first.","amber");return}
+ if(full&&t.L>=3){const r=clamp(L/t.L,.5,2);S.fm.calib=+(S.fm.calib*.5+S.fm.calib*r*.5).toFixed(3)}
+ t.level=full?t.cap:Math.min(t.cap,(t.level||0)+L);if(full){t.km=0;t.L=0}$("#rf-"+k).value="";save();tanks();bind();tick();banner(full?"Full refuel logged. Fuel model recalibrated from your litres.":"Refuel added to the tank level.","green")}
+function render(){
+ const hv=G.on&&G.cur;$("#bigSpd").textContent=G.on&&G.last?Math.round(G.v):"--";
+ const a=G.acc;const q=a==null?["","GPS --"]:a<10?["g",`GPS ±${Math.round(a)} m good`]:a<25?["a",`GPS ±${Math.round(a)} m ok`]:["r",`GPS ±${Math.round(a)} m poor`];
+ $("#accDot").className="dot "+q[0];$("#accTxt").textContent=q[1];$("#gDot").className="dot "+(G.on?q[0]||"a":"");$("#gTxt").textContent=G.on?q[1]:"GPS off";
+ const sp=G.on&&checkSpeed();$("#limTxt").textContent=S.limit.v;$("#limDot").className="dot "+(sp?"r":G.on?"g":"");
+ const bd=borderDist();$("#borKm").textContent=bd==null?"--":bd.toFixed(1)+" km";$("#borTxt").textContent=bd==null?"--":bd.toFixed(0)+" km";$("#borDot").className="dot "+(bd!=null&&S.border.on&&bd<=S.border.r?"r":bd!=null&&S.border.on&&bd<=S.border.r*3?"a":bd!=null?"g":"");
+ $("#borSt").textContent=!S.border.on?"Alert is off":S.border.alerted?"Alert already given. Re-arms beyond "+(S.border.r*1.5)+" km.":"Armed";
+ if(G.on)checkBorder();
+ const al=[];if(sp)al.push(["red",`SPEED ${Math.round(G.v)} km/h is over your ${S.limit.v} km/h limit`]);if(S.border.alerted&&bd!=null&&bd<=S.border.r)al.push(["amber",`Border within ${S.border.r} km (${bd.toFixed(1)} km). Documents ready?`]);if(!G.on)al.push(["blue","Press Start GPS to begin live speed and trip tracking."]);else if(a!=null&&a>=25)al.push(["amber","Weak GPS signal: speed and distance are less reliable."]);if(toast&&Date.now()<toast.until)al.push([toast.c,toast.t]);
+ const h=al.map(x=>`<div class="bn ${x[0]}">${x[1]}</div>`).join("");if($("#alerts")._h!==h){$("#alerts")._h=h;$("#alerts").innerHTML=h}
+ // car
+ $("#glowP").setAttribute("opacity",sp?(Date.now()%800<400?.9:.3):0);$("#tail").setAttribute("fill",G.on&&(G.a<-1.5||G.brk>5)?"#ff2a2a":G.on?"#a01317":"#7a1114");$("#head").setAttribute("opacity",G.on?.95:.5);
+ // trip
+ const T=S.trip,avgv=T.secs>5?T.dist/1000/(T.secs/3600):null,tc=T.dist>=1000&&T.fuel>0?T.fuel/(T.dist/1000)*100:null;
+ $("#tripT").innerHTML=tile("Distance",(T.dist/1000).toFixed(2),"km")+tile("Drive time",fmtT(T.secs),"")+tile("Avg moving speed",avgv?avgv.toFixed(0):"--","km/h")+tile("Top speed",T.max?T.max.toFixed(0):"--","km/h")+tile("Fuel used (est.)",T.fuel.toFixed(2),"L","estimate");
+ const r=rpmEst(),inst=G.on&&G.v>5&&G.lph?G.lph/G.v*100:null;
+ $("#estT").innerHTML=tile("RPM (rough)",r?Math.round(r/10)*10:"--","",`gear ~${G.gear+1} · from speed`)+tile("Throttle (rough)",G.on?Math.round(G.thr):"--","%","from speed/accel/grade")+tile("Braking (rough)",G.on?Math.round(G.brk):"--","%","from deceleration")+tile("Accel / decel",G.on?G.a.toFixed(1):"--","km/h/s","GPS Δspeed/Δt")+tile("Grade (rough)",G.grade==null?"--":G.grade.toFixed(1),"%","from GPS altitude");
+ const tk=S.tanks[S.tanks.active],ta=tk.km>=5?tk.L/tk.km*100:null,rate=ta||tc||S.fm.def,tot=(S.tanks.main.level||0)+(S.tanks.sub.level||0);
+ const e1=tk.level!=null?tk.level/rate*100:null,e2=S.tanks.main.level!=null||S.tanks.sub.level!=null?tot/rate*100:null;
+ $("#fuelT").innerHTML=tile("Now",inst?inst.toFixed(1):G.on&&G.lph?G.lph.toFixed(1):"--",inst?"L/100 km":"L/h","estimate")+tile("Now",inst?(100/inst).toFixed(1):"--","km/L","estimate")+tile("Trip avg",tc?tc.toFixed(1):"--","L/100 km",tc?`${(100/tc).toFixed(1)} km/L`:"needs 1 km")+tile("To empty (active)",e1==null?"--":Math.round(e1),"km",ta?"uses tank avg":tc?"uses trip avg":"uses default L/100")+tile("To empty (both)",e2==null?"--":Math.round(e2),"km","estimate")}
+function tick(){render()}
+/* ---------- stops ---------- */
+let sid=Date.now();const place=p=>p.lat!=null&&p.lon!=null?`${p.lat},${p.lon}`:(p.q||p.label||"");
+const dTo=p=>G.cur&&p.lat!=null?hav(G.cur.lat,G.cur.lon,p.lat,p.lon)/1000:null;
+function parseC(s){const m=String(s||"").match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);return m?{lat:+m[1],lon:+m[2]}:null}
+function stopsR(){const nx=S.stops.findIndex(s=>!s.done);$("#stopList").innerHTML=S.stops.map((s,i)=>{const d=dTo(s);return`<div class="stp ${s.done?"done":""} ${i==nx?"next":""}"><div class="n">${i+1}</div><div class="x"><b>${esc(s.label)}</b>${i==nx?' <span class="tag F">next</span>':""}<div class="dim sm">${esc(s.q||"")} ${s.lat!=null?`· ${s.lat}, ${s.lon}`:"· no coordinates"} · ${d!=null?d.toFixed(1)+" km straight-line":"distance --"}</div></div><button data-u="${i}" aria-label="Move up">▲</button><button data-d="${i}" aria-label="Move down">▼</button><button data-ok="${i}" aria-label="Reached">✓</button><button data-x="${i}" aria-label="Remove">✕</button></div>`}).join("")||'<p class="dim">No stops yet.</p>';
+ const mv=(i,j)=>{if(j<0||j>=S.stops.length)return;[S.stops[i],S.stops[j]]=[S.stops[j],S.stops[i]];save();stopsR()};
+ $$("[data-u]").forEach(b=>b.onclick=()=>mv(+b.dataset.u,+b.dataset.u-1));$$("[data-d]").forEach(b=>b.onclick=()=>mv(+b.dataset.d,+b.dataset.d+1));$$("[data-ok]").forEach(b=>b.onclick=()=>{const s=S.stops[+b.dataset.ok];s.done=!s.done;save();stopsR()});$$("[data-x]").forEach(b=>b.onclick=()=>{S.stops.splice(+b.dataset.x,1);save();stopsR()});
+ const D=S.dest,dd=dTo(D),n=S.stops[nx];$("#dC").value=D.lat!=null?`${D.lat}, ${D.lon}`:"";
+ $("#destT").innerHTML=tile("To next stop",n&&dTo(n)!=null?dTo(n).toFixed(1):"--","km","straight-line")+tile("To destination",dd!=null?dd.toFixed(0):"--","km","straight-line")+tile("Rough ETA",etaTxt(),"","straight-line ×1.25 at avg speed");
+ const url=dirUrl();$("#dirLink").href=url;$("#dirTxt").innerHTML=`Route: ${S.stops.filter(s=>!s.done).map(s=>esc(s.label)).join(" → ")||"no pending stops"} → <b>${esc(D.label||"destination")}</b>. Google calculates road distance and live ETA.`;bind($("#s-stops"))}
+function etaTxt(){if(!G.cur)return"--";const pts=[...S.stops.filter(s=>!s.done&&s.lat!=null),S.dest.lat!=null?S.dest:null].filter(Boolean);if(!pts.length)return"--";let m=0,p=G.cur;pts.forEach(q=>{m+=hav(p.lat,p.lon,q.lat,q.lon);p=q});const v=S.trip.secs>60?S.trip.dist/1000/(S.trip.secs/3600):90,h=m/1000*1.25/Math.max(v,30);return fmtT(h*3600)}
+function dirUrl(){const o=G.cur?`${G.cur.lat},${G.cur.lon}`:"",w=S.stops.filter(s=>!s.done).map(place).filter(Boolean);let u="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(place(S.dest)||"Dammam");if(o)u+="&origin="+encodeURIComponent(o);if(w.length)u+="&waypoints="+encodeURIComponent(w.join("|"));return u}
+$("#nsMe").onclick=()=>{if(G.cur)$("#nsC").value=`${G.cur.lat.toFixed(5)}, ${G.cur.lon.toFixed(5)}`;else banner("Start GPS first to use your location.","amber")};
+$("#nsAdd").onclick=()=>{const c=parseC($("#nsC").value),name=$("#nsName").value.trim()||$("#nsQ").value.trim()||(c?"Stop":"");if(!name&&!c){banner("Give the stop a name, address or coordinates.","amber");return}S.stops.push({id:++sid,label:name||"Stop",q:$("#nsQ").value.trim(),lat:c?c.lat:null,lon:c?c.lon:null,done:false});["nsName","nsQ","nsC"].forEach(i=>$("#"+i).value="");save();stopsR()};
+$("#dC").onchange=()=>{const c=parseC($("#dC").value);S.dest.lat=c?c.lat:null;S.dest.lon=c?c.lon:null;save();stopsR()};
+$("#dirCopy").onclick=async()=>{try{await navigator.clipboard.writeText(dirUrl());banner("Link copied.","green",2500)}catch(e){banner("Copy blocked: long-press the button to copy the link.","amber")}};
+/* ---------- maps (online only) ---------- */
+function mapsR(){const nx=S.stops.filter(s=>!s.done),o=G.cur?`${G.cur.lat},${G.cur.lon}`:"",pts=[...nx.map(place),place(S.dest)].filter(Boolean);
+ $("#mapMsg").innerHTML=`Route: ${nx.map(s=>esc(s.label)).join(" → ")||"direct"} → <b>${esc(S.dest.label)}</b> · Rough ETA ${etaTxt()} (Google shows the real ETA).`;
+ const src=`https://maps.google.com/maps?output=embed&saddr=${encodeURIComponent(o)}&daddr=${pts.map(encodeURIComponent).join("+to:")}`;
+ $("#mapBox").innerHTML=pts.length?`<iframe title="Route map" src="${src}" style="width:100%;height:62vh;border:0;border-radius:10px;background:#222" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`:'<p class="dim">Add a destination first.</p>';
+ $("#mapLink").innerHTML='<button class="pri">Open in Google Maps app / site</button>';$("#mapLink").href=dirUrl()}
+/* ---------- flash code counter ---------- */
+const FC={12:"RPM signal: no NE or G signal while cranking",13:"RPM signal: no NE signal above 1,000 rpm",14:"Ignition signal (IGF) missing",21:"No.1 oxygen sensor signal or heater",22:"Coolant temperature sensor circuit",24:"Intake air temperature sensor circuit",25:"Air-fuel ratio lean malfunction",28:"No.2 oxygen sensor signal or heater",31:"Air flow meter signal",32:"Air flow meter signal (VC-VS)",35:"Vacuum (altitude) sensor signal",41:"Throttle position sensor circuit",42:"Vehicle speed sensor signal",43:"Starter signal (STA) missing",52:"No.1 knock sensor signal",53:"Knock control signal (ECU)",55:"No.2 knock sensor signal"};
+$("#fcTab").innerHTML=Object.entries(FC).map(([c,t])=>`<tr><td><b>${c}</b></td><td>${t}</td></tr>`).join("")+'<tr><td colspan="2" class="dim sm">Source: 1FZ-FE manual RM321E, diagnostic code table (PDF pages 205 to 207). A code that is not in this list is not in that table.</td></tr>';
+let fc={d:[0,0],i:0,t:0};
+function fcR(){$("#fcCur").textContent=`${fc.d[0]} · ${fc.d[1]}`;const c=fc.d[0]*10+fc.d[1];$("#fcHint").textContent=fc.d[0]&&fc.d[1]?(FC[c]?`Code ${c}: ${FC[c]}`:`Code ${c}: not in the table`):"Digit "+(fc.i+1)+" of 2"}
+function fcOut(){$("#fcOut").innerHTML=S.fc.hist.length?"<h3>Codes found</h3>"+S.fc.hist.map((c,i)=>`<div class="row"><b style="font-size:20px">${c}</b><span>${esc(FC[c]||"Not in the 1FZ-FE table")}</span><button data-fx="${i}">✕</button></div>`).join(""):"";$$("[data-fx]").forEach(b=>b.onclick=()=>{S.fc.hist.splice(+b.dataset.fx,1);save();fcOut()})}
+$("#tap").onclick=()=>{const n=Date.now();if(fc.t&&n-fc.t>S.fc.gap&&fc.d[fc.i]>0&&fc.i==0)fc.i=1;else if(fc.t&&n-fc.t>S.fc.gap*2.2&&fc.i==1){fcSave();fc={d:[0,0],i:0,t:0}}fc.t=n;fc.d[fc.i]++;buzz(30);fcR()};
+$("#fcNext").onclick=()=>{fc.i=1;fcR()};
+function fcSave(){const c=fc.d[0]*10+fc.d[1];if(fc.d[0]&&fc.d[1]){if(!S.fc.hist.includes(c))S.fc.hist.push(c);save();fcOut()}}
+$("#fcSave").onclick=()=>{fcSave();fc={d:[0,0],i:0,t:0};fcR()};$("#fcClear").onclick=()=>{fc={d:[0,0],i:0,t:0};fcR()};
+$("#fcNorm").onclick=()=>{S.fc.hist=[];save();fcOut();$("#fcHint").textContent="Normal: no stored codes. (Rapid, even blinks mean the system is normal.)"};
+/* ---------- cable: Web Serial for CAN ---------- */
+const SER={q:Promise.resolve(),buf:"",late:0,open:false,can:false};const sleep=ms=>new Promise(r=>setTimeout(r,ms)),ENC=new TextEncoder(),DEC=new TextDecoder();
+function cl(t,c){const l=$("#cLog");l.innerHTML+=`<span class="${c||""}">${esc(t)}</span>\n`;l.scrollTop=1e5}
+function sOn(t){SER.buf+=t;const i=SER.buf.lastIndexOf(">");if(i>=0&&SER.res){const m=SER.buf.slice(0,i),f=SER.res;SER.res=null;SER.buf="";f(m)}}
+function sRaw(c,ms){return new Promise(res=>{const t=setTimeout(()=>{SER.res=null;SER.late=900;res("TIMEOUT")},ms);SER.res=r=>{clearTimeout(t);res(r)};SER.w.write(ENC.encode(c+"\r")).catch(()=>{})})}
+function sSend(c,ms=3000){return SER.q=SER.q.then(async()=>{await sleep(SER.late||80);SER.late=0;SER.buf="";return sRaw(c,ms)})}
+const cleanR=(r,c)=>String(r).split(/[\r\n]+/).map(s=>s.trim()).filter(s=>s&&!/^SEARCHING/i.test(s)&&s.toUpperCase()!=String(c).toUpperCase()).join("\n");
+async function S1(c,ms){cl("> "+c,"tx");const r=await sSend(c,ms),t=cleanR(r,c);cl(r=="TIMEOUT"?"TIMEOUT (no > prompt)":t||"(empty)",r=="TIMEOUT"||/ERROR|UNABLE|NO DATA|\?/.test(t)?"er":"rx");return r=="TIMEOUT"?"":t}
+async function openAt(b){await SER.p.open({baudRate:b,bufferSize:4096});SER.w=SER.p.writable.getWriter();const r=SER.rd=SER.p.readable.getReader();SER.buf="";(async()=>{try{for(;;){const{value,done}=await r.read();if(done)break;sOn(DEC.decode(value))}}catch(e){}})()}
+async function closeS(){try{SER.rd&&await SER.rd.cancel()}catch(e){}try{SER.rd&&SER.rd.releaseLock()}catch(e){}try{SER.w&&SER.w.releaseLock()}catch(e){}try{SER.p&&await SER.p.close()}catch(e){}SER.open=false}
+$("#cCon").onclick=async()=>{try{if(!navigator.serial)throw Error("Web Serial is not available here. Use Chrome or Edge on a computer, from a saved file or https.");$("#cLog").innerHTML="";SER.p=await navigator.serial.requestPort();
+ for(const b of[38400,9600,115200]){cl(`Trying ${b} baud…`,"ds");await openAt(b);let ok=false;for(let n=0;n<2&&!ok;n++){const z=await S1("ATZ",2500);ok=/ELM|STN|OBDLINK/i.test(z)}if(ok){SER.open=true;break}await closeS()}
+ if(!SER.open){cl("No ELM327 answered at any baud rate.","er");return}
+ for(const c of["ATE0","ATL0","ATS0","ATH0"])await S1(c);const p=$("#cProto").value;await S1("ATSP"+p);const pr=await S1("ATDPN");SER.can=/[6-9A-C]\s*$/i.test(pr.replace(/^A/i,"").trim())||p!="0";cl("Ready. Use the buttons to read codes.","rx")}catch(e){cl("Error: "+e.message,"er")}};
+$("#cDis").onclick=async()=>{await closeS();cl("Disconnected.","ds")};
+$$("[data-c]").forEach(b=>b.onclick=()=>SER.open?S1(b.dataset.c,3000):cl("Connect first.","er"));
+$("#cSend").onclick=()=>{const v=$("#cIn").value.trim();if(!v)return;if(!SER.open)return cl("Connect first.","er");$("#cIn").value="";S1(v,5000)};
+function parseDtc(r){const h=r.split(/[\r\n]+/).map(l=>l.replace(/^[0-9]:/,"").replace(/\s/g,"").toUpperCase()).filter(l=>/^[0-9A-F]+$/.test(l)).join(""),i=h.search(/4[37]/);if(i<0)return[];let b=(h.slice(i+2).match(/../g)||[]).map(x=>parseInt(x,16));if(SER.can)b=b.slice(1);const o=[];for(let k=0;k+1<b.length&&o.length<16;k+=2){const x=b[k],y=b[k+1];if(x||y)o.push("PCBU"[x>>6]+((x>>4)&3)+(x&15).toString(16).toUpperCase()+y.toString(16).padStart(2,"0").toUpperCase())}return o}
+async function rdCodes(m){if(!SER.open)return cl("Connect first.","er");const r=await S1(m,6000),c=parseDtc(r);$("#cCodes").innerHTML=c.length?`<div class="bn amber">${m=="03"?"Stored":"Pending"} codes: <b>${c.join(", ")}</b></div>`:`<div class="bn green">${/NO DATA|UNABLE/.test(r)?"No answer: this car may not use CAN. Use the flash-code method.":"No codes reported."}</div>`}
+$("#cRd").onclick=()=>rdCodes("03");$("#cPd").onclick=()=>rdCodes("07");
+$("#cClr").onclick=async()=>{if(!SER.open)return cl("Connect first.","er");if(confirm("Clear stored codes and freeze-frame data?"))S1("04",6000)};
+/* ---------- maintenance, health, specs ---------- */
+function maintR(){$("#mTab").innerHTML=S.maint.map((m,i)=>`<tr><td><b>${esc(m.t)}</b><div class="dim sm">${esc(m.c)}</div></td><td><select data-b="maint.${i}.s"><option value="check">To check</option><option value="due">Due</option><option value="done">Done</option></select></td><td><input data-b="maint.${i}.d" placeholder="2026-07"></td><td><input data-b="maint.${i}.n" placeholder="Notes"></td><td><button data-mx="${i}" aria-label="Delete">✕</button></td></tr>`).join("");bind($("#s-maint"));$$("[data-mx]").forEach(b=>b.onclick=()=>{S.maint.splice(+b.dataset.mx,1);save();maintR()})}
+$("#mAdd").onclick=()=>{const t=$("#mNew").value.trim();if(t){S.maint.push({t,c:"Custom",s:"check",d:"",n:""});$("#mNew").value="";save();maintR()}};
+function healthR(){$("#hTab").innerHTML=HEALTH0.map(([k,t])=>`<tr><td>${t}</td><td><select data-b="health.${k}"><option value="">Not checked</option><option value="ok">OK</option><option value="watch">Watch</option><option value="fix">Fix</option></select></td><td><input data-b="hnote.${k}" placeholder="Notes"></td></tr>`).join("");bind($("#s-health"));
+ const v=HEALTH0.map(([k])=>S.health[k]).filter(Boolean),sc=v.length?Math.round(v.reduce((a,x)=>a+(x=="ok"?100:x=="watch"?55:10),0)/v.length):null;$("#hScore").textContent=sc==null?"--":sc+"%";$("#hSum").textContent=`${v.length} of ${HEALTH0.length} checked · ${v.filter(x=>x=="fix").length} to fix · ${v.filter(x=>x=="watch").length} to watch`;
+ $$("#hTab select").forEach(s=>s.addEventListener("change",()=>healthR()))}
+function specsR(){const q=$("#spQ").value.toLowerCase();$("#spTab").innerHTML=SPECS0.filter(s=>!q||(s[1]+s[2]+s[3]).toLowerCase().includes(q)).map(s=>`<tr><td>${s[1]}</td><td><input data-sp="${s[0]}" value="${esc(S.specs[s[0]]??s[2])}" placeholder="Fill in"></td><td class="dim sm">${esc(s[3])}</td><td><span class="tag ${s[4]}">${s[4]}</span></td></tr>`).join("");$$("[data-sp]").forEach(i=>i.oninput=()=>{S.specs[i.dataset.sp]=i.value;saveSoon()})}
+$("#spQ").oninput=specsR;
+/* ---------- road + wheels animation ---------- */
+$$(".sp").forEach(g=>{g.innerHTML=[0,1,2,3,4,5].map(i=>`<polygon transform="rotate(${i*60})" points="-4,-10 4,-10 7,-40 -7,-40" fill="url(#rim)"/>`).join("")});
+let ang=0,off=0,lt=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-lt)/1e3,.1);lt=now;const v=G.on?G.v/3.6:0;ang+=v/.39*dt*57.3;off=(off+v*dt*22)%160;
+ $$(".sp").forEach(g=>g.setAttribute("transform",`rotate(${(ang%360).toFixed(1)})`));let d="";for(let i=-1;i<7;i++){const x=900-(i*160+off);d+=`M${x},372 h70 v5 h-70z`}$("#dash").setAttribute("d",d)}
+/* ---------- init ---------- */
+bind();presets();tanks();maintR();healthR();specsR();fcR();fcOut();stopsR();tabLabels();show(S.ui.tab=="maps"?"gps":S.ui.tab||"gps");
+if(S.pos&&!G.cur)G.cur={lat:S.pos.lat,lon:S.pos.lon};
+checkNet();setInterval(tick,500);requestAnimationFrame(frame);tick();
+</script></body></html>
